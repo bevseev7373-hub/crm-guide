@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Планёрка 28 декабря</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0b;color:#fff;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}form{width:100%;max-width:380px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 18px;color:#b8b8b8}label{display:block;font-size:15px;margin-bottom:6px}input,button{width:100%;min-height:50px;border-radius:10px;font:inherit;padding:0 14px}input{background:#1c1c1c;border:1px solid #5c5c5c;color:#fff}button{margin-top:12px;border:0;background:#f3f43a;color:#000;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #f3f43a;outline-offset:2px}#m{min-height:26px;margin-top:12px;color:#ff9a88}</style></head>
+<body><form id="f" hidden><h1>Планёрка 28 декабря</h1><p>Введи пароль один раз, браузер запомнит.</p><label for="p">Пароль</label><input id="p" type="password" autocomplete="current-password" inputmode="numeric"><button>Открыть</button><p id="m" role="status"></p></form>
+<script>
+const Z="+pgJEEFyG/jwqv/2FEPNXw==",N=2000000,K='plan28-key',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),f=document.getElementById('f'),m=document.getElementById('m');
+const mem={get(){try{return localStorage.getItem(K)}catch(e){return null}},set(v){try{localStorage.setItem(K,v)}catch(e){}},del(){try{localStorage.removeItem(K)}catch(e){}}};
+const file=Promise.all(['a','b'].map(x=>fetch(x+'.bin?v=fa980910').then(r=>{if(!r.ok)throw Error('net');return r.arrayBuffer()}))).then(q=>new Blob(q).arrayBuffer());file.catch(()=>{});
+async function open_(raw){let buf;try{buf=await file}catch(e){throw Error('net')}
+const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12));
+const n=new DataView(p).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(p,4,n)));let o=4+n;const A={};for(const [name,t,l] of j.f){A[name]=URL.createObjectURL(new Blob([new Uint8Array(p,o,l)],{type:t}));o+=l}
+mem.set(btoa(String.fromCharCode(...raw)));window.__A=A;const h=j.h.replace(/@@(.+?)@@/g,(x,q)=>A[q]);document.open();document.write(h);document.close()}
+async function pass(p){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.trim()),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b(Z),iterations:N},k,256))}
+const bad=e=>e&&e.message==='net'?'Страница не догрузилась. Обнови её и попробуй ещё раз.':'Пароль не подошёл.';
+f.onsubmit=async e=>{e.preventDefault();m.textContent='Открываю…';try{await open_(await pass(document.getElementById('p').value))}catch(e){m.textContent=bad(e)}};
+(async()=>{const s=mem.get();if(s)try{return await open_(b(s))}catch(e){if(e.message!=='net')mem.del()}f.hidden=false;document.getElementById('p').focus()})();
+</script></body></html>
